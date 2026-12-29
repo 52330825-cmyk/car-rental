@@ -4,6 +4,8 @@ import 'dotenv/config'
 import pool from './db.js'
 import authRoutes from './routes/auth.js'
 import carRoutes from './routes/cars.js'
+import bookingRoutes from './routes/bookings.js'
+import messageRoutes from './routes/messages.js'
 
 const app = express()
 const PORT = process.env.PORT || 5000
@@ -18,6 +20,8 @@ app.get('/api/health', (req, res) => {
 
 app.use('/api/auth', authRoutes)
 app.use('/api/cars', carRoutes)
+app.use('/api/bookings', bookingRoutes)
+app.use('/api/messages', messageRoutes)
 
 app.use((req, res) => {
   res.status(404).json({ message: 'Route not found.' })

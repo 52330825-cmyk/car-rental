@@ -1,8 +1,12 @@
 import { useState } from 'react'
+import { apiRequest } from '../api'
+
 function Contact() {
   const [form, setForm] = useState({ name: '', email: '', message: '' })
   const [errors, setErrors] = useState({})
   const [isSent, setIsSent] = useState(false)
+  const [serverError, setServerError] = useState('')
+  const [isSending, setIsSending] = useState(false)
 
   const handleChange = (event) => {
     const { name, value } = event.target
@@ -10,6 +14,7 @@ function Contact() {
     setForm({ ...form, [name]: value })
      setErrors({ ...errors, [name]: '' })
     setIsSent(false)
+    setServerError('')
   }
   const validate = () => {
     const newErrors = {}
@@ -29,13 +34,21 @@ function Contact() {
 
     return newErrors
   }
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault()
     const newErrors = validate()
     setErrors(newErrors)
- if (Object.keys(newErrors).length === 0) {
+    if (Object.keys(newErrors).length > 0) return
+
+    setIsSending(true)
+    try {
+      await apiRequest('/messages', { method: 'POST', body: form })
       setIsSent(true)
       setForm({ name: '', email: '', message: '' })
+    } catch (err) {
+      setServerError(err.message)
+    } finally {
+      setIsSending(false)
     }
   }
 
@@ -107,11 +120,14 @@ function Contact() {
             {errors.message && <span className="mt-1 block text-red-600">{errors.message}</span>}
           </label>
 
+          {serverError && <p className="text-sm font-medium text-red-600">{serverError}</p>}
+
           <button
             type="submit"
-            className="w-full rounded-lg bg-secondary px-6 py-3 font-bold text-primary transition hover:bg-amber-300"
+            disabled={isSending}
+            className="w-full rounded-lg bg-secondary px-6 py-3 font-bold text-primary transition hover:bg-amber-300 disabled:opacity-60"
           >
-            Send Message
+            {isSending ? 'Sending...' : 'Send Message'}
           </button>
 
           {isSent && (

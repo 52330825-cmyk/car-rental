@@ -1,6 +1,7 @@
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import CarCard from '../components/CarCard'
-import cars from '../data/cars'
+import { apiRequest, imageUrl } from '../api'
 
 
 const reasons = [
@@ -19,12 +20,23 @@ const reasons = [
 ]
 
 function Home() {
+  const [cars, setCars] = useState([])
+  const [isLoading, setIsLoading] = useState(true)
+  const [error, setError] = useState('')
+
+  useEffect(() => {
+    apiRequest('/cars')
+      .then(setCars)
+      .catch((err) => setError(err.message))
+      .finally(() => setIsLoading(false))
+  }, [])
+
   return (
     <>
       
       <section className="relative bg-primary text-accent">
         <img
-          src="/images/hero.jpg"
+          src={imageUrl('/images/hero.jpg')}
           alt=""
           className="absolute inset-0 h-full w-full object-cover opacity-40"
         />
@@ -55,6 +67,9 @@ function Home() {
             <CarCard key={car.id} car={car} />
           ))}
         </div>
+
+        {isLoading && <p className="mt-8 text-slate-600">Loading cars...</p>}
+        {error && <p className="mt-8 font-medium text-red-600">{error}</p>}
       </section>
       <section className="bg-white px-6 py-16">
         <div className="mx-auto max-w-6xl">

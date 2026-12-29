@@ -1,4 +1,4 @@
-import { Routes, Route } from 'react-router-dom'
+import { Routes, Route, Navigate } from 'react-router-dom'
 import Navbar from './components/Navbar'
 import Footer from './components/Footer'
 import Home from './pages/Home'
@@ -11,8 +11,12 @@ import Signup from './pages/Signup'
 import MyBookings from './pages/MyBookings'
 import AdminDashboard from './pages/AdminDashboard'
 import ProtectedRoute from './components/ProtectedRoute'
+import { useAuth } from './context/AuthContext'
 
 function App() {
+  const { user } = useAuth()
+  const home = user?.role === 'admin' ? '/admin' : '/'
+
   return (
     
     <div className="flex min-h-screen flex-col bg-slate-50">
@@ -21,13 +25,14 @@ function App() {
       
       <main className="flex-1 pt-16">
         <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/about" element={<About />} />
-          <Route path="/services" element={<Services />} />
-          <Route path="/contact" element={<Contact />} />
-          <Route path="/cars/:id" element={<CarDetails />} />
-          <Route path="/login" element={<Login />} />
-          <Route path="/signup" element={<Signup />} />
+          <Route path="/" element={<ProtectedRoute><Home /></ProtectedRoute>} />
+          <Route path="/about" element={<ProtectedRoute><About /></ProtectedRoute>} />
+          <Route path="/services" element={<ProtectedRoute><Services /></ProtectedRoute>} />
+          <Route path="/contact" element={<ProtectedRoute><Contact /></ProtectedRoute>} />
+          <Route path="/cars/:id" element={<ProtectedRoute><CarDetails /></ProtectedRoute>} />
+          <Route path="/login" element={user ? <Navigate to={home} replace /> : <Login />} />
+          <Route path="/signup" element={user ? <Navigate to={home} replace /> : <Signup />} />
+          <Route path="*" element={<Navigate to={user ? home : '/login'} replace />} />
           <Route path="/my-bookings" element={<ProtectedRoute role="customer"><MyBookings /></ProtectedRoute>} />
           <Route path="/admin" element={<ProtectedRoute role="admin"><AdminDashboard /></ProtectedRoute>} />
         </Routes>

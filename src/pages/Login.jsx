@@ -17,7 +17,9 @@ function Login() {
     setIsLoading(true)
     try {
       const loggedIn = await login(email, password)
-      navigate(location.state?.from || (loggedIn.role === 'admin' ? '/admin' : '/'), { replace: true })
+      const from = location.state?.from
+      const target = from && from !== '/' ? from : loggedIn.role === 'admin' ? '/admin' : '/'
+      navigate(target, { replace: true })
     } catch (err) {
       setError(err.message)
     } finally {
